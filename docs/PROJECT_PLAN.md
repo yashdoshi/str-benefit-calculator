@@ -99,19 +99,33 @@ docs/
 ## 7. Milestone Checklist
 
 - [x] M0: Scaffold Next.js + plan doc
-- [ ] M1: Prisma schema + migrate + seed presets
-- [ ] M2: Domain types + full calc pipeline + `/api/calculate`
-- [ ] M3: App shell, marketing page, calculator UI + tabs + charts
-- [ ] M4: `/api/scenarios` CRUD + saved routes
-- [ ] M5: Property estimate API + UI integration
-- [ ] M6: Print / export summary + Vercel env README
-- [ ] M7: Polish, analytics hooks, error boundary
+- [x] M1: Prisma schema + initial migration (`prisma/migrations/...`)
+- [x] M2: Domain types + calc pipeline + `/api/calculate`
+- [x] M3: App shell, marketing page, calculator UI + tabs + charts
+- [x] M4: `/api/scenarios` + `/api/scenarios/[id]` + saved routes
+- [x] M5: Property estimate API + “Apply address estimate”
+- [x] M6: Print-friendly calculator + `.env.example` + `postinstall` / build `prisma generate`
+- [ ] M7: Optional analytics/Sentry wiring, sensitivity / waterfall charts, JSON export download
 
 ## 8. Assumptions (v1)
 
 - Mid-year convention simplified: half-year in Y1 for MACRS tables where applicable, or user-facing “average” — **documented in Methodology**
 - No AMT, NIIT, or state-specific depreciation add-backs
 - 5-year projection: same depreciation logic with declining bases; income grows per user %
+
+---
+
+## Troubleshooting: Prisma `P1001` (cannot reach database)
+
+`Can't reach database server at localhost:51214` usually means `DATABASE_URL` points at a **local proxy port** (e.g. from `npx prisma dev` or a tunnel) that is **not running**.
+
+**Fix (pick one):**
+
+1. **Start the database** the URL refers to (local Postgres, Docker, or the Prisma dev proxy), then retry `npx prisma migrate dev` / `deploy`.
+2. **Use a real connection string** from Vercel Postgres, Neon, Supabase, etc., in `.env` / `.env.local` as `DATABASE_URL=postgresql://...`.
+3. **Stop using a stale URL**: search the repo for `51214` or `localhost` in env files and replace with the current provider string.
+
+The calculator UI works **without** a database; only **save/load** APIs need `DATABASE_URL`.
 
 ---
 

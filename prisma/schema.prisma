@@ -1,13 +1,50 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum ScenarioStatus {
+  DRAFT
+  SAVED
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String?    @unique
+  createdAt DateTime   @default(now())
+  scenarios Scenario[]
+}
+
+model Scenario {
+  id                 String          @id @default(cuid())
+  userId             String?
+  user               User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  title              String          @default("Untitled scenario")
+  status             ScenarioStatus  @default(DRAFT)
+  parentScenarioId   String?
+  parent             Scenario?       @relation("ScenarioClone", fields: [parentScenarioId], references: [id], onDelete: SetNull)
+  clones             Scenario[]      @relation("ScenarioClone")
+  /// Full calculator payload (matches ScenarioInputs JSON)
+  inputs             Json
+  /// Latest ScenarioResult snapshot from last calculation
+  lastResult         Json?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  versions           ScenarioVersion[]
+}
+
+model ScenarioVersion {
+  id         String   @id @default(cuid())
+  scenarioId String
+  scenario   Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  version    Int
+  inputs     Json
+  result     Json?
+  createdAt  DateTime @default(now())
+
+  @@unique([scenarioId, version])
 }
